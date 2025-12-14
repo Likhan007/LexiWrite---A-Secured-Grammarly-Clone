@@ -159,17 +159,227 @@ class GrammarAssistant {
 
         elementData.errors = errors;
 
-        // For contenteditable, we can inject highlights inline
-        if (element.isContentEditable) {
-            this.displayInlineErrors(element, errors);
-        } else {
-            // For regular inputs, show enhanced indicator
-            this.showErrorIndicator(element, errors);
-        }
+        // Create overlay with underlined text for ALL types of inputs
+        this.createErrorOverlay(element, errors);
     }
 
     /**
-     * Display inline errors in contenteditable elements
+     * Create Grammarly-style error overlay with inline underlines
+     */
+    createErrorOverlay(element, errors) {
+        // Remove old overlay if exists
+        const oldOverlay = element.parentNode?.querySelector('.grammar-overlay-container');
+        if (oldOverlay) {
+            oldOverlay.remove();
+        }
+
+        if (errors.length === 0) return;
+
+        const text = this.getTextContent(element);
+
+        // Get computed styles to match exactly
+        const computedStyle = window.getComputedStyle(element);
+
+        // Create overlay container
+        const overlay = document.createElement('div');
+        overlay.className = 'grammar-overlay-container';
+        overlay.style.cssText = `
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: 10;
+            overflow: hidden;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: ${computedStyle.fontFamily};
+            font-size: ${computedStyle.fontSize};
+            font-weight: ${computedStyle.fontWeight};
+            line-height: ${computedStyle.lineHeight};
+            padding: ${computedStyle.padding};
+            padding-top: ${computedStyle.paddingTop};
+            padding-bottom: ${computedStyle.paddingBottom};
+            padding-left: ${computedStyle.paddingLeft};
+            padding-right: ${computedStyle.paddingRight};
+            border: ${computedStyle.borderWidth} solid transparent;
+            margin: 0;
+            text-align: ${computedStyle.textAlign};
+            letter-spacing: ${computedStyle.letterSpacing};
+            color: transparent;
+        `;
+
+        // Adjust element z-index to be below overlay
+        if (!element.style.position || element.style.position === 'static') {
+            element.style.position = 'relative';
+        }
+        if (!element.style.zIndex) {
+            element.style.zIndex = '1';
+        }
+
+        // Build HTML with underlined errors
+        let html = '';
+        let lastIndex = 0;
+
+        // Sort errors by start position
+        const sortedErrors = errors.filter(e => e.start !== undefined && e.end !== undefined)
+            .sort((a, b) => a.start - b.start);
+
+        sortedErrors.forEach((error, index) => {
+            // Add text before error
+            if (error.start > lastIndex) {
+                html += this.escapeHtml(text.substring(lastIndex, error.start));
+            }
+
+            // Color based on type
+            const colors = {
+                spelling: '#ef4444',    // Red underline
+                grammar: '#ef4444',     // Red underline
+                clarity: '#3b82f6',     // Blue underline
+                style: '#3b82f6',       // Blue underline
+                engagement: '#3b82f6'   // Blue underline
+            };
+            const color = colors[error.type] || '#ef4444';
+
+            // Add underlined error text
+            const errorText = text.substring(error.start, error.end);
+            html += `<span class="grammar-error-underline" data-error-index="${index}" style="
+                border-bottom: 2px solid ${color};
+                cursor: pointer;
+                pointer-events: auto;
+                position: relative;
+                background: ${error.type === 'spelling' || error.type === 'grammar' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(59, 130, 246, 0.1)'};
+            ">${this.escapeHtml(errorText)}</span>`;
+
+            lastIndex = error.end;
+        });
+
+        // Add remaining text
+        if (lastIndex < text.length) {
+            html += this.escapeHtml(text.substring(lastIndex));
+        }
+
+        overlay.innerHTML = html;
+
+        // Position overlay relative to element
+        const parent = element.parentNode;
+        if (parent) {
+            const originalPosition = window.getComputedStyle(parent).position;
+            if (originalPosition === 'static') {
+                parent.style.position = 'relative';
+            }
+            parent.insertBefore(overlay, element);
+        }
+
+        // Add click handlers to underlined text
+        overlay.querySelectorAll('.grammar-error-underline').forEach((span, index) => {
+            span.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const errorIndex = parseInt(span.getAttribute('data-error-index'));
+                const error = sortedErrors[errorIndex];
+                this.showInlineTooltip(error, span, element);
+            });
+        });
+    }
+
+    /**
+     * Show inline tooltip next to underlined text
+     */
+    showInlineTooltip(error, targetSpan, originalElement) {
+        this.hideTooltip();
+
+        const tooltip = document.createElement('div');
+        tooltip.className = 'grammar-inline-tooltip';
+
+        const colors = {
+            spelling: '#ef4444',
+            grammar: '#ef4444',
+            clarity: '#3b82f6',
+            style: '#3b82f6',
+            engagement: '#3b82f6'
+        };
+        const color = colors[error.type] || '#ef4444';
+
+        tooltip.style.cssText = `
+            position: fixed;
+            background: white;
+            border: 2px solid ${color};
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            z-index: 999999;
+            max-width: 350px;
+            font-family: 'Inter', -apple-system, sans-serif;
+        `;
+
+        tooltip.innerHTML = `
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <span style="background: ${color}; color: white; padding: 4px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; text-transform: uppercase;">${error.type}</span>
+                <button class="grammar-tooltip-close" style="margin-left: auto; background: none; border: none; font-size: 20px; cursor: pointer; color: #94a3b8;">×</button>
+            </div>
+            <div style="color: #1e293b; font-size: 14px; margin-bottom: 12px;">${error.message}</div>
+            ${error.original ? `<div style="background: rgba(239, 68, 68, 0.1); padding: 8px; border-radius: 6px; margin-bottom: 8px; font-size: 13px; color: #dc2626; text-decoration: line-through;">${this.escapeHtml(error.original)}</div>` : ''}
+            ${error.suggestion ? `
+                <div style="background: rgba(16, 185, 129, 0.1); padding: 8px; border-radius: 6px; margin-bottom: 12px; font-size: 13px; color: #059669; font-weight: 500; display: flex; align-items: center; gap: 8px;">
+                    <span>→</span>
+                    <span>${this.escapeHtml(error.suggestion)}</span>
+                </div>
+            ` : ''}
+            <div style="display: flex; gap: 8px;">
+                <button class="apply-fix-btn" style="background: ${color}; color: white; border: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; flex: 1;">Apply Fix</button>
+                <button class="ignore-btn" style="background: #f1f5f9; color: #64748b; border: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;">Ignore</button>
+            </div>
+        `;
+
+        document.body.appendChild(tooltip);
+
+        // Position tooltip near the underlined text
+        const rect = targetSpan.getBoundingClientRect();
+        const tooltipRect = tooltip.getBoundingClientRect();
+
+        let top = rect.bottom + 10;
+        let left = rect.left;
+
+        // Keep tooltip on screen
+        if (left + tooltipRect.width > window.innerWidth) {
+            left = window.innerWidth - tooltipRect.width - 20;
+        }
+        if (top + tooltipRect.height > window.innerHeight) {
+            top = rect.top - tooltipRect.height - 10;
+        }
+
+        tooltip.style.left = left + 'px';
+        tooltip.style.top = top + 'px';
+
+        // Event listeners
+        tooltip.querySelector('.grammar-tooltip-close').addEventListener('click', () => {
+            this.hideTooltip();
+        });
+
+        tooltip.querySelector('.apply-fix-btn').addEventListener('click', () => {
+            this.applyFix(originalElement, error);
+            this.hideTooltip();
+        });
+
+        tooltip.querySelector('.ignore-btn').addEventListener('click', () => {
+            this.hideTooltip();
+        });
+
+        this.currentTooltip = tooltip;
+    }
+
+    /**
+     * Escape HTML to prevent XSS
+     */
+    escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    /**
+     * Display inline errors in contenteditable elements (legacy method)
      */
     displayInlineErrors(element, errors) {
         // Store cursor position
@@ -511,15 +721,21 @@ class GrammarAssistant {
                 element.value = newText;
             }
 
+            // Immediately clear old overlay for instant feedback
+            const oldOverlay = element.parentNode?.querySelector('.grammar-overlay-container');
+            if (oldOverlay) {
+                oldOverlay.remove();
+            }
+
             // Trigger input event
             element.dispatchEvent(new Event('input', { bubbles: true }));
 
-            // Recheck after fix
+            // Recheck after fix (shorter delay for better UX)
             const elementData = this.activeElements.get(element);
             if (elementData) {
                 setTimeout(() => {
                     this.checkText(element, elementData.textId);
-                }, 500);
+                }, 300);
             }
         }
     }
