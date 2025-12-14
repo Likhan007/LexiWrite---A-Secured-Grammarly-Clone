@@ -1,0 +1,252 @@
+/* Content script styles for error highlighting */
+
+.grammar-error-highlight {
+    position: relative;
+    background-image: linear-gradient(to right,
+            currentColor 0%,
+            currentColor 100%);
+    background-size: 2px 1px;
+    background-position: 0 100%;
+    background-repeat: repeat-x;
+    border-bottom: 2px wavy currentColor;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.grammar-error-highlight:hover {
+    opacity: 0.8;
+}
+
+.grammar-error-spelling {
+    color: #ef4444;
+}
+
+.grammar-error-grammar {
+    color: #3b82f6;
+}
+
+.grammar-error-clarity {
+    color: #f59e0b;
+}
+
+.grammar-error-style {
+    color: #8b5cf6;
+}
+
+.grammar-error-engagement {
+    color: #10b981;
+}
+
+/* Error tooltip */
+.grammar-tooltip {
+    position: absolute;
+    z-index: 999999;
+    max-width: 400px;
+    background: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #f1f5f9;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3),
+        0 10px 10px -5px rgba(0, 0, 0, 0.2);
+    animation: tooltipFadeIn 0.2s ease;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+@keyframes tooltipFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.grammar-tooltip-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 8px;
+}
+
+.grammar-tooltip-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.grammar-tooltip-badge.spelling {
+    background: rgba(239, 68, 68, 0.2);
+    color: #fca5a5;
+}
+
+.grammar-tooltip-badge.grammar {
+    background: rgba(59, 130, 246, 0.2);
+    color: #93c5fd;
+}
+
+.grammar-tooltip-badge.clarity {
+    background: rgba(245, 158, 11, 0.2);
+    color: #fcd34d;
+}
+
+.grammar-tooltip-badge.style {
+    background: rgba(139, 92, 246, 0.2);
+    color: #c4b5fd;
+}
+
+.grammar-tooltip-badge.engagement {
+    background: rgba(16, 185, 129, 0.2);
+    color: #6ee7b7;
+}
+
+.grammar-tooltip-close {
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    border-radius: 6px;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    transition: all 0.2s;
+}
+
+.grammar-tooltip-close:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #f1f5f9;
+}
+
+.grammar-tooltip-message {
+    margin-bottom: 12px;
+    color: #cbd5e1;
+    font-size: 13px;
+}
+
+.grammar-tooltip-original {
+    background: rgba(239, 68, 68, 0.15);
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    color: #fca5a5;
+    border-left: 3px solid #ef4444;
+}
+
+.grammar-tooltip-suggestion {
+    background: rgba(16, 185, 129, 0.15);
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    color: #6ee7b7;
+    border-left: 3px solid #10b981;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.grammar-tooltip-suggestion-icon {
+    font-size: 16px;
+}
+
+.grammar-tooltip-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.grammar-tooltip-btn {
+    flex: 1;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    font-family: 'Inter', sans-serif;
+}
+
+.grammar-tooltip-btn-primary {
+    background: linear-gradient(135deg, #6366f1 0%, #818cf8 100%);
+    color: white;
+}
+
+.grammar-tooltip-btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 12px -4px rgba(99, 102, 241, 0.4);
+}
+
+.grammar-tooltip-btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: #cbd5e1;
+}
+
+.grammar-tooltip-btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #f1f5f9;
+}
+
+/* Loading indicator */
+.grammar-checking-indicator {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: rgba(99, 102, 241, 0.95);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 50px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.5);
+    z-index: 999998;
+    animation: slideInUp 0.3s ease;
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.grammar-checking-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
