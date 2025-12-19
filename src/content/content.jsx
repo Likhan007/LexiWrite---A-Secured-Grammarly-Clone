@@ -1,8 +1,8 @@
 // Content Script - All dependencies inlined (Manifest V3 doesn't support imports in content scripts)
 
-// CONFIG - Inlined
+// CONFIG - API key will be loaded from chrome.storage at runtime
 const CONFIG = {
-    OPENAI_API_KEY: 'YOUR_API_KEY_HERE',
+    OPENAI_API_KEY: '', // Loaded at runtime from chrome.storage (never commit actual keys!)
     OPENAI_MODEL: 'gpt-4o-mini',
     MAX_TOKENS: 2000,
     DEBOUNCE_DELAY: 1500,

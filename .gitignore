@@ -7,3 +7,7 @@ node_modules
 # IMPORTANT: Protect API key
 src/config.js
 config.js
+
+# Build output (may contain inlined secrets)
+dist/
+dist/*
