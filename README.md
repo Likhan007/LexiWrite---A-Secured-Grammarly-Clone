@@ -1,8 +1,37 @@
 # AI Grammar Assistant 🎯
 
-A powerful AI-powered grammar checking browser extension that helps you write better, powered by OpenAI's GPT-4.
+## **Your Personal Writing Companion**
+
+Transform your writing with an intelligent, AI-powered browser extension that provides real-time grammar checking and style suggestions across any website. Whether you're composing emails in Gmail, drafting documents in Google Docs, or posting on social media, this extension acts as your personal writing assistant, helping you communicate with clarity, confidence, and professionalism.
 
 ![Extension Icon](./public/icons/icon128.png)
+
+### **What Makes It Special?**
+
+Built with modern web technologies and powered by advanced AI, this extension delivers Grammarly-level functionality while giving you complete control. Unlike subscription-based alternatives, you use your **own OpenAI API key**, meaning you maintain full privacy, control your costs, and own your data. No monthly fees, no data mining, just pure writing assistance tailored to your needs.
+
+### **Intelligent Error Detection**
+
+The extension analyzes your text using GPT-4's advanced language understanding to identify and categorize five types of writing issues:
+- **Spelling errors** - Catch typos before they slip through
+- **Grammar mistakes** - Fix syntax and structural problems
+- **Clarity issues** - Simplify confusing phrases
+- **Style improvements** - Enhance your writing tone
+- **Engagement suggestions** - Make your content more compelling
+
+### **Cost-Effective & Smart**
+
+With built-in debouncing, intelligent caching, and optimized prompts, the extension minimizes API calls to keep your costs incredibly low. Most users spend less than a dollar per month while enjoying premium-quality grammar checking.
+
+### **Beautiful & Intuitive**
+
+Featuring a modern glassmorphism design with smooth animations, errors are highlighted inline with color-coded underlines. Click any suggestion to view detailed explanations and apply fixes with a single click. The interface is non-intrusive, elegant, and designed to enhance your workflow without getting in the way.
+
+### **Privacy-First Architecture**
+
+Your API key stays local, your text is only sent to OpenAI for analysis, and no data is stored on third-party servers. You're in complete control of your writing data and privacy.
+
+**Works everywhere. Costs pennies. Writes brilliantly.**
 
 ## ✨ Features
 
